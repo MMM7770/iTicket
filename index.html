@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="iTicket.UZ — tadbirlar va chiptalar." />
+    <title>iTicket.UZ — tadbirlar va chiptalar</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-loader" id="page-loader" role="status" aria-label="Sahifa yuklanmoqda" aria-live="polite">
+      <div class="loader-ring"></div>
+      <span>Yuklanmoqda...</span>
+    </div>
+    <div class="event-modal" id="event-modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title" hidden>
+      <button class="event-modal-backdrop" type="button" aria-label="Yopish"></button>
+      <article class="event-modal-card">
+        <button class="event-modal-close" type="button" aria-label="Yopish">×</button>
+        <img id="event-modal-image" src="" alt="" />
+        <div class="event-modal-info">
+          <p class="event-modal-date" id="event-modal-date"></p>
+          <h2 id="event-modal-title"></h2>
+          <p id="event-modal-venue"></p>
+          <strong id="event-modal-price"></strong>
+          <button class="event-modal-buy" type="button">Chipta olish</button>
+        </div>
+      </article>
+    </div>
+    <div class="ticket-detail" id="ticket-detail" role="dialog" aria-modal="true" aria-labelledby="ticket-detail-title" hidden>
+      <button class="ticket-detail-backdrop" type="button" aria-label="Yopish"></button>
+      <section class="ticket-detail-shell">
+        <button class="ticket-detail-back" type="button" aria-label="Tadbirlar ro‘yxatiga qaytish">‹ <span>Orqaga</span></button>
+        <button class="ticket-detail-close" type="button" aria-label="Yopish">×</button>
+        <div class="ticket-detail-banner">
+          <img id="ticket-detail-banner-image" src="" alt="" />
+          <div class="ticket-detail-top-actions">
+            <button id="ticket-favorite" type="button" aria-label="Sevimlilar">♡</button>
+            <button id="ticket-share" type="button" aria-label="Ulashish">⌯</button>
+          </div>
+          <div class="ticket-detail-banner-overlay">
+            <p id="ticket-detail-date"></p>
+            <h2 id="ticket-detail-title"></h2>
+            <span id="ticket-detail-meta"></span>
+            <div class="ticket-detail-tags">
+              <span id="ticket-detail-price-tag"></span>
+              <span id="ticket-detail-age">♙ 6+</span>
+              <span id="ticket-detail-language">◉ O‘zbek tili</span>
+              <span class="ticket-fonogramma" id="ticket-detail-format">▥ Jonli ijro</span>
+            </div>
+          </div>
+          <button class="ticket-detail-buy" id="ticket-detail-buy" type="button">Chipta xarid qilish</button>
+        </div>
+
+        <div class="ticket-sessions" id="ticket-sessions" aria-label="Seanslar"></div>
+
+        <div class="ticket-seat-view" id="ticket-seat-view">
+          <div class="ticket-price-legend" id="ticket-price-legend"></div>
+          <div class="arena-controls" aria-label="Sxema boshqaruvi">
+            <button type="button" id="arena-fullscreen" aria-label="To‘liq ekran">⛶</button>
+            <button type="button" id="arena-zoom-in" aria-label="Yaqinlashtirish">＋</button>
+            <button type="button" id="arena-zoom-out" aria-label="Uzoqlashtirish">−</button>
+          </div>
+          <div class="arena-viewport" id="arena-viewport">
+            <div class="arena-map" id="arena-map">
+              <div class="arena-stage" id="arena-stage">SAHNA</div>
+              <div class="arena-seats" id="arena-seats"></div>
+            </div>
+          </div>
+          <div class="selected-ticket" id="selected-ticket" hidden>
+            <div>
+              <strong id="selected-sector"></strong>
+              <span id="selected-price"></span>
+            </div>
+            <button type="button" id="selected-add-cart">Savatga qo‘shish</button>
+          </div>
+        </div>
+
+        <div class="ticket-detail-info">
+          <article>
+            <h3>Tavsif</h3>
+            <p id="ticket-detail-description"></p>
+            <p>Eng go‘zal tarixiy va zamonaviy musiqiy qoshiladi. Yangi yil kayfiyatini yanada yorqinroq his qilish imkoniyati.</p>
+            <h3 id="ticket-detail-venue-name"></h3>
+            <p id="ticket-detail-address"></p>
+            <p id="ticket-detail-phone"></p>
+            <button class="ticket-map-button" type="button">Xaritada ko‘rish</button>
+          </article>
+          <aside>
+            <h3>Galereya</h3>
+            <img id="ticket-detail-gallery" src="" alt="" />
+          </aside>
+        </div>
+      </section>
+    </div>
+    <div class="ticket-type-modal" id="ticket-type-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-type-title" hidden>
+      <button class="ticket-type-backdrop" type="button" aria-label="Yopish"></button>
+      <section class="ticket-type-shell">
+        <div class="ticket-type-header">
+          <h2 id="ticket-type-title">Chipta turi</h2>
+          <button class="ticket-type-close" type="button" aria-label="Yopish">×</button>
+        </div>
+        <div class="ticket-type-legend">
+          <span><i style="background:#63b05b"></i><b>50 000 UZS</b></span>
+          <span><i style="background:#a56bd2"></i><b>80 000 UZS</b></span>
+          <span><i style="background:#dc85a6"></i><b>100 000 UZS</b></span>
+          <span><i style="background:#d74e62"></i><b>200 000 UZS</b></span>
+        </div>
+        <div class="ticket-type-grid" id="ticket-type-grid"></div>
+        <footer class="ticket-type-footer" id="ticket-type-footer" hidden>
+          <div>
+            <span>Jami</span>
+            <strong id="ticket-type-total">0 UZS</strong>
+          </div>
+          <button type="button" id="ticket-type-add-cart">Savatchaga qo‘shish</button>
+        </footer>
+      </section>
+    </div>
+    <header class="site-header">
+      <div class="topbar">
+        <a class="brand" href="#" aria-label="iTicket.uz bosh sahifa">
+          <img src="assets/logo.jpg" alt="iTicket.uz" />
+        </a>
+
+        <form class="search" id="search-form" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="search-input" type="search" placeholder="Tadbirlar, joylar va ijrochilarni qidiring" autocomplete="off" />
+          <button type="submit" class="visually-hidden">Qidirish</button>
+          <div class="search-results" id="search-results" role="listbox" aria-label="Qidiruv natijalari" hidden></div>
+        </form>
+
+        <div class="header-actions">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Tungi rejim">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"></path></svg>
+          </button>
+          <button class="flag-button" id="language-toggle" type="button" aria-label="Tilni o‘zgartirish"><span class="flag-uz"><i></i></span></button>
+          <button class="icon-button" id="notifications-button" type="button" aria-label="Bildirishnomalar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"></path></svg>
+          </button>
+          <button class="icon-button" id="cart-button" type="button" aria-label="Savat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          </button>
+          <a class="login-link" href="https://iticket.uz/" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+            <span>Kirish</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="light-string" aria-hidden="true"></div>
+      <nav class="category-nav" id="category-nav" aria-label="Tadbir yo‘nalishlari">
+        <button class="nav-chip active" type="button" data-category="all">Barcha tadbirlar</button>
+        <button class="nav-chip" type="button" data-category="concert">Konsertlar</button>
+        <button class="nav-chip" type="button" data-category="culture">Madaniy tadbirlar</button>
+        <button class="nav-chip" type="button" data-category="theatre">Teatrlar,Toshkent</button>
+        <button class="nav-chip" type="button" data-category="sport">Sport</button>
+        <button class="nav-chip" type="button" data-category="samarqand">Samarqand</button>
+        <button class="nav-chip" type="button" data-category="children">Bolalar</button>
+        <button class="nav-chip" type="button" data-category="other">Boshqa Tadbirlar</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="dashboard-panel" aria-label="Boshqaruv paneli">
+        <div class="dashboard-heading">
+          <h1>Bugun <span>qayerga boramiz?</span></h1>
+          <div class="event-idea">✦ Suniy intelekt tavsiyalar</div>
+        </div>
+        <nav class="dashboard-nav" aria-label="Tezkor yo‘nalishlar">
+          <button class="dashboard-nav-item active" type="button" data-category="all">⚡ Hamma tadbirlar</button>
+          <button class="dashboard-nav-item" type="button" data-category="concert">🎤 Konsertlar</button>
+          <button class="dashboard-nav-item" type="button" data-category="theatre">🎭 Teatrlar</button>
+          <button class="dashboard-nav-item" type="button" data-category="sport">⚽ Sport</button>
+          <button class="dashboard-nav-item" type="button" data-category="culture">🎁 Kino</button>
+          <button class="dashboard-nav-item" type="button" data-category="children">🧸 Bolalar uchun</button>
+        </nav>
+        <div class="dashboard-search-slot"></div>
+        <div class="dashboard-filter-row">
+          <button type="button" class="dashboard-filter-chip active">🔥 Trendda</button>
+          <button type="button" class="dashboard-filter-chip">🎼 Jorli ijro</button>
+          <button type="button" class="dashboard-filter-chip">🌙 Sokin oqshom</button>
+          <button type="button" class="dashboard-filter-chip">🎁 Oila bilan</button>
+          <button type="button" class="dashboard-filter-chip">📺 Arzon chiptalar</button>
+        </div>
+        <div class="dashboard-grid">
+          <section class="dashboard-card dashboard-calendar-card" aria-label="Taqvim va chiptalar">
+            <h2>📅 Taqvim &amp; Chiptalar</h2>
+            <div class="dashboard-dates" id="dashboard-dates"></div>
+            <div class="dashboard-featured" id="dashboard-featured"></div>
+          </section>
+          <section class="dashboard-card dashboard-category-card" aria-label="Kayfiyat bo‘yicha filter">
+            <h2>🙂 Kayfiyat bo‘yicha filter</h2>
+            <div class="dashboard-category-grid">
+              <button type="button" data-category="concert"><span>🎤</span><b>Konsertlar</b></button>
+              <button type="button" data-category="theatre"><span>🎭</span><b>Teatr</b></button>
+              <button type="button" data-category="sport"><span>⚽</span><b>Sport</b></button>
+              <button type="button" data-category="culture"><span>🕺</span><b>Ko‘rgazmalar</b></button>
+              <button type="button" data-category="other"><span>🎵</span><b>Jonli musiqa</b></button>
+              <button type="button" data-category="children"><span>🎭</span><b>Ko‘rgazmalar</b></button>
+            </div>
+          </section>
+          <section class="dashboard-card dashboard-hot-card" aria-label="Hozir eng ommabop">
+            <h2>🔥 Hozir eng ommabop</h2>
+            <div id="dashboard-hot-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="hero-carousel" id="hero-carousel" aria-label="Tavsiya etilgan tadbirlar" aria-roledescription="karusel">
+        <div class="hero-slides" aria-live="off">
+          <article class="hero-slide active" aria-hidden="false">
+            <img class="hero-slide-image" src="assets/hero.png" alt="Yangi yil va an’anaviy shou" />
+          </article>
+          <article class="hero-slide" aria-hidden="true">
+            <img class="hero-slide-image" src="assets/slide-filarmoniya.jpg" alt="Filarmoniya shou tadbiri" />
+            <div class="hero-caption">
+              <p>25 DEKABR 2026</p>
+              <h2>Filarmoniya shou</h2>
+              <span>Humo Arena · 90 000 UZS dan</span>
+            </div>
+          </article>
+          <article class="hero-slide" aria-hidden="true">
+            <img class="hero-slide-image" src="assets/slide-jenisbek.jpg" alt="Jenisbek Piyazov va Shuhrat Zakirov" />
+            <div class="hero-caption">
+              <p>25 DEKABR 2026</p>
+              <h2>Jenisbek Piyazov | Shuhrat Zakirov</h2>
+              <span>Xalqlar do‘stligi saroyi · 50 000 UZS dan</span>
+            </div>
+          </article>
+          <article class="hero-slide" aria-hidden="true">
+            <img class="hero-slide-image" src="assets/slide-yangi-yil.jpg" alt="Yangi yil shou" />
+            <div class="hero-caption">
+              <p>27 DEKABR 2026</p>
+              <h2>Yangi yil shou</h2>
+              <span>Humo Arena · 100 000 UZS dan</span>
+            </div>
+          </article>
+        </div>
+        <button class="hero-control hero-previous" type="button" aria-label="Oldingi tadbir">‹</button>
+        <button class="hero-control hero-next" type="button" aria-label="Keyingi tadbir">›</button>
+        <div class="hero-indicators" aria-label="Tadbir slaydini tanlang">
+          <button type="button" class="active" aria-label="1-tadbir" aria-current="true"></button>
+          <button type="button" aria-label="2-tadbir"></button>
+          <button type="button" aria-label="3-tadbir"></button>
+          <button type="button" aria-label="4-tadbir"></button>
+        </div>
+      </section>
+
+      <section class="calendar-filter page-width" aria-label="Sana va tadbir filtrlari">
+        <div class="date-strip-wrap">
+          <div class="date-strip" id="date-strip" aria-label="Tadbir sanasini tanlang"></div>
+          <button class="round-arrow date-next" id="date-next" type="button" aria-label="Keyingi sanalar">›</button>
+        </div>
+        <div class="filter-row">
+          <button class="filter-pill sort-button" id="sort-button" type="button" aria-label="Saralash">↕</button>
+          <label class="filter-pill"><select id="date-filter" aria-label="Sana bo‘yicha filter"><option value="">Sana</option><option value="2026-12-18">18 dekabr</option><option value="2026-12-19">19 dekabr</option><option value="2026-12-20">20 dekabr</option><option value="2026-12-22">22 dekabr</option><option value="2026-12-24">24 dekabr</option><option value="2026-12-25">25 dekabr</option><option value="2027-01-15">15 yanvar</option></select></label>
+          <label class="filter-pill"><select id="type-filter" aria-label="Tadbir turi"><option value="">Tadbir turi</option><option value="concert">Konsert</option><option value="theatre">Teatr</option><option value="culture">Madaniy tadbir</option><option value="children">Bolalar uchun</option></select></label>
+          <label class="filter-pill"><select id="price-filter" aria-label="Narx"><option value="">Narx</option><option value="low">50 000 UZS gacha</option><option value="mid">50 000–100 000 UZS</option><option value="high">100 000 UZS dan</option></select></label>
+          <label class="filter-pill"><select id="venue-filter" aria-label="Joy"><option value="">Joy</option><option value="Xalqlar">Xalqlar do‘stligi saroyi</option><option value="Humo">Humo Arena</option><option value="London">London School</option><option value="Ribambelle">Ribambelle</option><option value="Turkiston">Turkiston saroyi</option><option value="Qoraqalpog‘iston">Qoraqalpog‘iston san’at saroyi</option></select></label>
+          <label class="filter-pill"><select id="city-filter" aria-label="Shahar"><option value="">Shahar</option><option value="Toshkent">Toshkent</option><option value="Samarqand">Samarqand</option><option value="Nukus">Nukus</option></select></label>
+          <label class="filter-pill"><select id="language-filter" aria-label="Til"><option value="">Til</option><option value="uz">O‘zbekcha</option><option value="ru">Ruscha</option></select></label>
+        </div>
+      </section>
+
+      <section class="page-width all-events-section" aria-labelledby="all-events-title">
+        <div class="section-heading all-events-heading">
+          <h1 id="all-events-title">Barcha tadbirlar</h1>
+        </div>
+        <div class="event-row all-events-row" id="all-events-row"></div>
+      </section>
+
+      <div class="page-width results-area" id="results-area">
+        <section class="event-section popular-section" data-section="popular">
+          <div class="section-heading">
+            <h1>Ommabop tadbirlar</h1>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi tadbirlar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi tadbirlar">›</button>
+            </div>
+          </div>
+          <div class="event-row popular-row" id="popular-row"></div>
+        </section>
+
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Nima yangiliklar</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi yangiliklar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi yangiliklar">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="news-row"></div>
+        </section>
+
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Bolalar uchun</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi bolalar tadbirlari">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi bolalar tadbirlari">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="kids-row"></div>
+        </section>
+
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Mahalliy ijrochilar</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi ijrochilar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi ijrochilar">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="artists-row"></div>
+        </section>
+
+        <section class="event-section continuation-section" aria-label="Tadbirlar">
+          <div class="event-row" id="holiday-row"></div>
+        </section>
+
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Madaniy tadbirlar</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi madaniy tadbirlar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi madaniy tadbirlar">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="culture-row"></div>
+        </section>
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Teatrlar, Toshkent</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi teatrlar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi teatrlar">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="theatre-row"></div>
+        </section>
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Sport</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi sport tadbirlari">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi sport tadbirlari">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="sport-row"></div>
+        </section>
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Samarqand</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi Samarqand tadbirlari">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi Samarqand tadbirlari">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="samarqand-row"></div>
+        </section>
+        <section class="event-section">
+          <div class="section-heading">
+            <h2>Boshqa Tadbirlar</h2>
+            <div class="section-arrows">
+              <button type="button" class="round-arrow" data-scroll="-1" aria-label="Oldingi boshqa tadbirlar">‹</button>
+              <button type="button" class="round-arrow" data-scroll="1" aria-label="Keyingi boshqa tadbirlar">›</button>
+            </div>
+          </div>
+          <div class="event-row" id="other-row"></div>
+        </section>
+        <p class="no-results" id="no-results" hidden>Hech qanday tadbir topilmadi.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="footer">
+      <img
+        class="footer-app-banner"
+        src="assets/footer-app-banner.jpg"
+        alt="Keyingi vizual sayohatingizni toping. iTicket.UZ mobil ilovasi Google Play va App Store’da."
+      />
+      <img class="footer-garland" src="assets/footer-garland.jpg" alt="" />
+
+      <div class="footer-main">
+        <section class="footer-about">
+          <a class="footer-logo" href="#" aria-label="iTicket.uz bosh sahifa">
+            <img src="assets/logo.jpg" alt="iTicket.uz" />
+          </a>
+          <p>Onlayn va markazlashgan chipta xizmatimiz. Toshkent va undan tashqaridagi eng yaxshi tadbirlarda biz siz bilanmiz!</p>
+        </section>
+
+        <section class="footer-column">
+          <h2>QO‘LLAB-QUVVATLASH</h2>
+          <a class="footer-contact" href="tel:+998712071071"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.7a15 15 0 0 0 5.8 5.8L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg>+998 71 207-10-71</a>
+          <a class="footer-contact" href="tel:+998712072072"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.7a15 15 0 0 0 5.8 5.8L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg>+998 71 207-20-72</a>
+          <a class="footer-contact" href="mailto:info@iticket.uz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>info@iticket.uz</a>
+          <h3>BIZNI KUZATING</h3>
+          <div class="social-links" aria-label="Ijtimoiy tarmoqlar">
+            <a href="https://t.me/" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.5 18.2 20c-.25 1.1-.9 1.35-1.85.84l-5.1-3.77-2.46 2.37c-.27.27-.5.5-1.03.5l.36-5.18 9.43-8.52c.41-.36-.09-.56-.64-.2L5.25 13.4.2 11.82c-1.1-.34-1.12-1.1.23-1.63L20.2 2.56c.91-.33 1.71.22 1.3 1.94Z"/></svg></a>
+            <a href="https://www.instagram.com/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r="1" class="solid"/></svg></a>
+            <a href="https://www.facebook.com/" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.5-3H14V8c0-.9.4-1.5 1.6-1.5h2V3.7c-.8-.1-1.8-.2-2.8-.2-2.8 0-4.8 1.7-4.8 4.9V10H7v3h3v8Z"/></svg></a>
+            <a href="https://www.linkedin.com/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3v11H4zM5.5 4A1.7 1.7 0 1 0 5.5 7.4 1.7 1.7 0 0 0 5.5 4ZM10 9h3v1.5a3.3 3.3 0 0 1 3-1.7c3.1 0 3.7 2 3.7 4.8V20h-3v-5.7c0-1.4 0-3.2-1.9-3.2s-2.2 1.5-2.2 3.1V20h-3Z"/></svg></a>
+          </div>
+        </section>
+
+        <section class="footer-column">
+          <h2>KOMPANIYA</h2>
+          <a href="#footer">Biz haqimizda</a>
+          <a href="#footer">Ijrochilar</a>
+          <a href="#footer">Joylar</a>
+          <a href="#footer">Chipta sotish shoxobchalari</a>
+          <a href="#footer">Chipta turlari</a>
+        </section>
+
+        <section class="footer-column">
+          <h2>MA’LUMOT</h2>
+          <a href="#footer">Ko‘p beriladigan savollar</a>
+          <a href="#footer">Qo‘llab-quvvatlash</a>
+          <a href="#footer">Kontaktlar</a>
+          <a href="#footer">Chiptani qaytarish va almashtirish</a>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2016–2026 iTicket.GLOBAL. Barcha huquqlar himoyalangan.</p>
+        <div class="footer-legal">
+          <a href="#footer">Shartlar va qoidalar</a>
+          <a href="#footer">Maxfiylik siyosati</a>
+        </div>
+        <button class="country-button" type="button" id="country-button">
+          <span aria-hidden="true">⌖</span> O‘zbekiston <span aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </footer>
+
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <div class="popup" id="popup" hidden></div>
+  </body>
+</html>
